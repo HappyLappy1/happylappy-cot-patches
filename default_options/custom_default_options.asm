@@ -2,6 +2,7 @@
 .include "symbols.asm"
 // custom_default_options, by happylappy.
 // Allows customization of the default menu options within a byte-table, without using overlay36, and creating a lot of extra space.
+// For use in CoT, though I can make a skypatch for this on request.
   
 .open "arm9.bin", arm9_start
     .org InitOptions

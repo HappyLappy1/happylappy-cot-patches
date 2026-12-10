@@ -135,7 +135,7 @@ DUSKULL_BANK_CHANGED_WORD_LIST:
     .word DuskullPreprocessorFlags1
         .word 0x3008, 0x1008; // 0x2000 = show speaker
     .word DuskullPreprocessorFlags2
-        .word 0x3008, 0x1008; // 0x2000 = show speaker
+        .word 0x3018, 0x1008; // 0x2000 = show speaker
     .word BANK_MAIN_MENU_ITEMS; // "Store"
         .word 879, DUSKULL_STATUE_TEXT_STRINGS_START+0;
     .word BANK_MAIN_MENU_ITEMS+0x8; // "Take"

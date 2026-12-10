@@ -5,28 +5,36 @@
 
 
 // All in EU!
-.definelabel DuskullSpeciesWord, 0x238ad6c
-.definelabel DuskullPreprocessorFlags1, 0x238b880
-.definelabel DuskullPreprocessorFlags2, 0x238b8ac
-.definelabel DuskullImmediatePreprocessorFlags, 0x238b444
 
-.nds
 .include "symbols.asm"
+
+.if REGION_EU
+    .definelabel DuskullSpeciesWord, 0x238ad6c; // 0x238A22C NA
+.elseif
+    .definelabel DuskullSpeciesWord, 0x238ad6c; // 0x238A22C NA
+
+.definelabel DuskullPreprocessorFlags1, 0x238b880; // 0x238AD14 NA
+.definelabel DuskullPreprocessorFlags2, 0x238b8ac; // 0x238AD40 NA
+.definelabel DuskullImmediatePreprocessorFlags, 0x238b444; // 0x238A900 NA
+
 
 .open "overlay15.bin", overlay15_start
     .org DuskullSpeciesWord
     .area 0x4
+        // was duskull species id
         .word 0x0; // Setting the portrait species to Null will cause the portrait box to never show up.
     .endarea
 
     .org DuskullPreprocessorFlags1
     .area 0x4
+        // was 0x3008
         .word 0x1008; // field 0x2000 enables the speaker!
     .endarea
 
     .org DuskullPreprocessorFlags2
     .area 0x4
-        .word 0x1008; // field 0x2000 enables the speaker!
+        // was 0x3018
+        .word 0x1018; // field 0x2000 enables the speaker!
     .endarea
 
     .org DuskullImmediatePreprocessorFlags

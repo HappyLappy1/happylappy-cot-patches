@@ -1,23 +1,28 @@
 .align 4
-
 // duskull_statue_hotswap, by happylappy
 // If "$DUNGEON_ENTER_INDEX[0]" is enabled, change the duskull menu to use new text strings, menu data, and hide the portrait/speaker.
 // This patch may require detailed configuration, though it is far more customizable than the simple variant. Feel free to reach out with questions!
 // Intended for an EU CoT environment, though skypatch or NA conversion can be done on request.
+
+//.include "symbols.asm"
 
 
 
 
 DUSKULL_STATUE_TEXT_STRINGS_START = 8737; // Should read new strings from the start of the old pokemon names block (which is empty if ExpandPokeList is applied)
 
+OV_15_DUSKULL_BANK_REGION_IS_EU_S = (overlay15_start == 0x238AC80);
+
+// EU & NA known:
+// EU Offsets on the left, NA offsets on the right. 
+DuskullSpeciesWord = (0x238ad6c * OV_15_DUSKULL_BANK_REGION_IS_EU_S) + (0x238A22C * !OV_15_DUSKULL_BANK_REGION_IS_EU_S);
+DuskullPortraitAssign = (0x0238AD54 * OV_15_DUSKULL_BANK_REGION_IS_EU_S) + (0x0238A214 * !OV_15_DUSKULL_BANK_REGION_IS_EU_S);
+DuskullPreprocessorFlags1 = (0x238b880 * OV_15_DUSKULL_BANK_REGION_IS_EU_S) + (0x238AD14 * !OV_15_DUSKULL_BANK_REGION_IS_EU_S);
+DuskullPreprocessorFlags2 = (0x238b8ac * OV_15_DUSKULL_BANK_REGION_IS_EU_S) + (0x238AD40 * !OV_15_DUSKULL_BANK_REGION_IS_EU_S);
+DuskullImmediatePreprocessorFlags = (0x238b444 * OV_15_DUSKULL_BANK_REGION_IS_EU_S) + (0x238A900 * !OV_15_DUSKULL_BANK_REGION_IS_EU_S);
 
 
-// All in EU
-DuskullSpeciesWord = 0x238ad6c;
-DuskullPreprocessorFlags1 = 0x238b880;
-DuskullPreprocessorFlags2 = 0x238b8ac;
-BANK_TALK_FLAGS_IMMEDIATE = 0x238b444;
-
+// Only EU known
 MONEY_WINDOW_STR = 0x238b9d0;
 HOW_MAY_I_HELP_POOR_STR = 0x238b888;
 HOW_MAY_I_HELP_RICH_STR = 0x238b88c;
@@ -132,6 +137,9 @@ DUSKULL_BANK_CHANGED_WORD_LIST:
         // Duskull Value, Statue Value
     .word DuskullSpeciesWord;
         .word 0x183, 0x0; // species for portrait (0 = No portrait)
+    .word DuskullPortraitAssign; // Instruction to either bl to 
+        .word (0xEBF2930A * OV_15_DUSKULL_BANK_REGION_IS_EU_S) + (0xEBF2951D * !OV_15_DUSKULL_BANK_REGION_IS_EU_S)
+        nop
     .word DuskullPreprocessorFlags1
         .word 0x3008, 0x1008; // 0x2000 = show speaker
     .word DuskullPreprocessorFlags2
@@ -139,7 +147,7 @@ DUSKULL_BANK_CHANGED_WORD_LIST:
     .word BANK_MAIN_MENU_ITEMS; // "Store"
         .word 879, DUSKULL_STATUE_TEXT_STRINGS_START+0;
     .word BANK_MAIN_MENU_ITEMS+0x8; // "Take"
-        .word 880, Optionally DUSKULL_STATUE_TEXT_STRINGS_START+1
+        .word 880, DUSKULL_STATUE_TEXT_STRINGS_START+1
     .word BANK_MAIN_MENU_ITEMS+0x10; // "Info" (Changed to "Cancel" for statue)
         .word 881, DUSKULL_STATUE_TEXT_STRINGS_START+2; // Unused if the menu cuts this option out...
     .word BANK_MAIN_MENU_ITEMS+0x14; // Menu item for selecting "Info" (changed to menu item for "Cancel" for statue)
@@ -185,7 +193,7 @@ DUSKULL_BANK_CHANGED_WORD_LIST:
     // Note: string 900 and DUSKULL_STATUE_TEXT_STRINGS_START+20 are handled together, and only require swapping out string 901.
     .word BANK_WITHDRAW_STORE_STR; // "Deposit?" (900) and "Withdraw?" (901) (must be adjacent!)
         .word 901, DUSKULL_STATUE_TEXT_STRINGS_START+21;
-    .word BANK_TALK_FLAGS_IMMEDIATE; // This is cursed af, and I do NOT care!
+    .word DuskullImmediatePreprocessorFlags; // This is cursed af, and I do NOT care!
         add r1, r12, #0x3000; // ASM instruction to use for normal duskull, copied to address
         add r1, r12, #0x1000; // ASM instruction to use for duskull statue, copied to address
 DUSKULL_BANK_CHANGED_WORD_LIST_END:

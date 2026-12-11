@@ -1,5 +1,7 @@
+.nds
+.include "symbols.asm"
 
-
+.definelabel OV_15_DUSKULL_BANK_REGION_IS_EU_ASM, (overlay15_start == 0x238AC80)
 
 // All in EU!
 .definelabel DuskullBankEntryPointHook, 0x238b9f8
@@ -14,18 +16,13 @@
 .definelabel DuskullBankTextStringImmediate9, 0x238b69c
 .definelabel DuskullBankTextStringImmediate10, 0x238b838
 .definelabel DuskullBankSetNumMainMenuItemsHook, 0x238b1a4
-.nds
-.include "symbols.asm"
+
 
 .open "overlay15.bin", overlay15_start
     .org DuskullBankEntryPointHook
     .area 0x4
         // bl InitDuskullBankStruct
         bl TrySwapDuskullAndStatue
-    .endarea
-    .org DuskullSpeciesWord
-    .area 0x4
-        .word 0x0; // Setting the portrait species to Null will cause the portrait box to never show up.
     .endarea
 
     .org DuskullPreprocessorFlags1

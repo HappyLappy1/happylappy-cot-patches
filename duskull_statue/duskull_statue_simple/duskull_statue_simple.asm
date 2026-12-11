@@ -1,22 +1,20 @@
 // duskull_statue_simple.asm, by happylappy
 // Removes Duskull as the speaker from the bank, and prevents their portrait from being displayed while using the bank.
-// Intended for an EU CoT environment, though skypatch or NA conversion can be done on request.
+// Intended for a CoT environment, though skypatch or NA conversion can be done on request.
 
 
-
-// All in EU!
-
+.nds
 .include "symbols.asm"
 
-.if REGION_EU
-    .definelabel DuskullSpeciesWord, 0x238ad6c; // 0x238A22C NA
-.elseif
-    .definelabel DuskullSpeciesWord, 0x238ad6c; // 0x238A22C NA
+// Should be able to check the region by the overlay start address.
+.definelabel REGION_IS_EU, (overlay15_start == 0x238AC80)
 
-.definelabel DuskullPreprocessorFlags1, 0x238b880; // 0x238AD14 NA
-.definelabel DuskullPreprocessorFlags2, 0x238b8ac; // 0x238AD40 NA
-.definelabel DuskullImmediatePreprocessorFlags, 0x238b444; // 0x238A900 NA
-
+// EU Offsets on the left, NA offsets on the right. 
+.definelabel DuskullSpeciesWord, (0x238ad6c * REGION_IS_EU) + (0x238A22C * !REGION_IS_EU)
+.definelabel DuskullPortraitAssign, (0x0238AD54 * REGION_IS_EU) + (0x0238A214 * !REGION_IS_EU) 
+.definelabel DuskullPreprocessorFlags1, (0x238b880 * REGION_IS_EU) + (0x238AD14 * !REGION_IS_EU)
+.definelabel DuskullPreprocessorFlags2, (0x238b8ac * REGION_IS_EU) + (0x238AD40 * !REGION_IS_EU)
+.definelabel DuskullImmediatePreprocessorFlags, (0x238b444 * REGION_IS_EU) + (0x238A900 * !REGION_IS_EU)
 
 .open "overlay15.bin", overlay15_start
     .org DuskullSpeciesWord
@@ -25,6 +23,12 @@
         .word 0x0; // Setting the portrait species to Null will cause the portrait box to never show up.
     .endarea
 
+    .org DuskullPortraitAssign
+    .area 0x4
+        // bl ShowPortraitInPortraitBox
+        nop
+    .endarea
+        
     .org DuskullPreprocessorFlags1
     .area 0x4
         // was 0x3008
